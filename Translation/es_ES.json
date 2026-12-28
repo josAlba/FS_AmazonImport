@@ -18,5 +18,13 @@
     "how-to-export": "Cómo exportar desde Amazon",
     "help": "Ayuda",
     "tip": "Consejo",
-    "customers-created": "Clientes creados automáticamente"
+    "customers-created": "Clientes creados automáticamente",
+    "error-opening-file": "No se ha podido abrir el archivo",
+    "invalid-empty-file": "El archivo está vacío",
+    "amazon-account-ready": "Cuenta %code% configurada como cuenta especial %account% en el ejercicio %exercise%",
+    "amazon-subaccount-ready": "Subcuenta %code% configurada como cuenta especial %account% en el ejercicio %exercise%",
+    "amazon-account-create-error": "No se ha podido crear la cuenta especial %account% en el ejercicio %exercise%. Configúrala en Contabilidad → Cuentas contables",
+    "amazon-order-error": "No se ha podido importar el pedido %order%",
+    "amazon-invoice-without-total": "La factura del pedido %order% tiene total 0. Si quedó a medias en una importación anterior, impórtala con el modo Actualizar",
+    "sales-goods-lines-error": "Error en las líneas de venta del asiento de la factura %invoice%"
 }

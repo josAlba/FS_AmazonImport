@@ -102,21 +102,6 @@ class AmazonRow
         return $this->getNetPriceTotal() / ($qty ?: 1);
     }
 
-    public function getVatPercent(): float
-    {
-        $tax = $this->getTaxAmount();
-        
-        // Si hay impuesto reportado, calcular porcentaje
-        if ($tax > 0) {
-            $net = $this->getNetPriceTotal();
-            return ($net > 0) ? round(($tax / $net) * 100) : 0;
-        }
-        
-        // Si no hay impuesto reportado, asumir IVA 21% incluido en el precio
-        // (caso común en reportes de Amazon donde el IVA no está desglosado)
-        return 21.0;
-    }
-
     public function getShippingPrice(): float
     {
         return (float)$this->get(self::COL_SHIPPING_PRICE, -1);
