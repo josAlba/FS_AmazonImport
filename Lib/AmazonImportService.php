@@ -5,6 +5,7 @@ namespace FacturaScripts\Plugins\AmazonImport\Lib;
 use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Lib\Accounting\InvoiceToAccounting;
+use FacturaScripts\Dinamic\Lib\OperacionIVA;
 use FacturaScripts\Dinamic\Model\FacturaCliente;
 use FacturaScripts\Dinamic\Model\Cliente;
 use FacturaScripts\Dinamic\Model\Producto;
@@ -551,19 +552,28 @@ class AmazonImportService
 
     protected function getTaxCodeFromPercentage(float $ivaPercent): string
     {
-        // IVA, IGIC e IPSI comparten porcentajes (IPSI10 e IVA10, por ejemplo): preferimos el IVA
-        $code = null;
+        // IVA, IGIC e IPSI comparten porcentajes (IPSI10 e IVA10, por ejemplo), así que el
+        // porcentaje no basta. Por orden: activo, impuesto por defecto, operación de IVA
+        // y, para impuestos sin operación asignada, código que empiece por IVA.
+        $defaultCode = Tools::settings('default', 'codimpuesto');
+        $bestCode = null;
+        $bestScore = -1;
         foreach ($this->getTaxes() as $impuesto) {
             if (abs($impuesto->iva - $ivaPercent) >= 0.001) {
                 continue;
             }
-            if (0 === strpos($impuesto->codimpuesto, 'IVA')) {
-                return $impuesto->codimpuesto;
+
+            $score = ($impuesto->activo ? 8 : 0)
+                + ($impuesto->codimpuesto === $defaultCode ? 4 : 0)
+                + ($impuesto->operacion === OperacionIVA::ES_OPERATION_01 ? 2 : 0)
+                + (0 === strpos($impuesto->codimpuesto, 'IVA') ? 1 : 0);
+            if ($score > $bestScore) {
+                $bestScore = $score;
+                $bestCode = $impuesto->codimpuesto;
             }
-            $code = $code ?? $impuesto->codimpuesto;
         }
-        if (null !== $code) {
-            return $code;
+        if (null !== $bestCode) {
+            return $bestCode;
         }
 
         // Default tax codes based on common IVA percentages
